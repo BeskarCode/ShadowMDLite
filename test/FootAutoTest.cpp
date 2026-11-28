@@ -139,6 +139,19 @@ static void free_mode_is_the_last()
     CHECK(fa.on() && fa.mode() == MODE_FREE);
 }
 
+// Come here: after free, the others keep their numbers
+static void come_mode_follows_free()
+{
+    CHECK(!strcmp(modeName(MODE_COME), "come"));
+    CHECK(modeFromName("come", 4) == MODE_COME);
+    CHECK(MODE_FREE == 5 && MODE_COME == 6);
+    RosCmd c = parseRosCommand("ROS:BIND:FOOT_UP_PS,come");
+    CHECK(c.kind == ROS_BIND && c.b == MODE_COME);
+    FootAuto fa(FootAutoConfig{40, 30, 300, 4});
+    CHECK(fa.press(MODE_COME));
+    CHECK(fa.on() && fa.mode() == MODE_COME);
+}
+
 // --- commands, ramp and timeout -----------------------------------------------------------
 
 static void command_is_clamped()
@@ -449,6 +462,7 @@ int main()
     combo_names();
     mode_names();
     free_mode_is_the_last();
+    come_mode_follows_free();
     turn_off_when_off_returns_false();
     command_is_clamped();
     ramp_limits_each_tick();
