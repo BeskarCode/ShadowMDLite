@@ -152,6 +152,19 @@ static void come_mode_follows_free()
     CHECK(fa.on() && fa.mode() == MODE_COME);
 }
 
+// Gestures: after come, the others keep their numbers; it drives the feet like come (Come here by gesture)
+static void gestures_mode_follows_come()
+{
+    CHECK(!strcmp(modeName(MODE_GESTURES), "gestures"));
+    CHECK(modeFromName("gestures", 8) == MODE_GESTURES);
+    CHECK(MODE_COME == 6 && MODE_GESTURES == 7);
+    RosCmd c = parseRosCommand("ROS:BIND:DOME_UP_L1,gestures");
+    CHECK(c.kind == ROS_BIND && c.b == MODE_GESTURES);
+    FootAuto fa(FootAutoConfig{40, 30, 300, 4});
+    CHECK(fa.press(MODE_GESTURES));
+    CHECK(fa.on() && fa.mode() == MODE_GESTURES);
+}
+
 // --- commands, ramp and timeout -----------------------------------------------------------
 
 static void command_is_clamped()
@@ -463,6 +476,7 @@ int main()
     mode_names();
     free_mode_is_the_last();
     come_mode_follows_free();
+    gestures_mode_follows_come();
     turn_off_when_off_returns_false();
     command_is_clamped();
     ramp_limits_each_tick();

@@ -33,7 +33,7 @@ enum FootAutoReason : uint8_t { FA_BOOT, FA_BUTTON, FA_STICK, FA_CONTROLLER, FA_
 
 // The autonomous modes. Each one is switched on by its own controller combo (ComboBindings).
 // New ones go at the end: the others keep their numbers.
-enum RosMode : uint8_t { MODE_NONE = 0, MODE_GOTO, MODE_FORWARD, MODE_PATROL, MODE_FOLLOW, MODE_FREE, MODE_COME };
+enum RosMode : uint8_t { MODE_NONE = 0, MODE_GOTO, MODE_FORWARD, MODE_PATROL, MODE_FOLLOW, MODE_FREE, MODE_COME, MODE_GESTURES };
 
 inline const char* modeName(RosMode m)
 {
@@ -45,6 +45,7 @@ inline const char* modeName(RosMode m)
         case MODE_FOLLOW:  return "follow";
         case MODE_FREE:    return "free";
         case MODE_COME:    return "come";
+        case MODE_GESTURES: return "gestures";
         default:           return "none";
     }
 }
@@ -80,7 +81,7 @@ inline bool nameEqualsFlash(const char* name, size_t len, const char* lit)
 // MODE_NONE when the name is not a mode (and for "none").
 inline RosMode modeFromName(const char* name, size_t len)
 {
-    for (uint8_t m = MODE_GOTO; m <= MODE_COME; m++)
+    for (uint8_t m = MODE_GOTO; m <= MODE_GESTURES; m++)
         if (nameEquals(name, len, modeName((RosMode)m))) return (RosMode)m;
     return MODE_NONE;
 }
@@ -381,7 +382,7 @@ private:
 //   ROS:DOME:<speed>          dome, -127..127, same as DM:
 //   ROS:TRACK:0               switch face tracking off (the Pi cannot switch it on)
 //   ROS:TRACK:?               ask for the state
-//   ROS:BIND:<COMBO>,<mode>   assign a combo to a mode (goto|forward|patrol|follow|free|come; none frees it)
+//   ROS:BIND:<COMBO>,<mode>   assign a combo to a mode (goto|forward|patrol|follow|free|come|gestures; none frees it)
 //   ROS:BIND:CLEAR            free every assignment
 //   ROS:BIND:RESET            back to the default (FOOT_PS_L2 -> goto)
 //
