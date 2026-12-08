@@ -152,6 +152,9 @@ open, at rest too. The safety comes from that:
 
 The Mega prints `PAD F:<...> D:<...>` every time a slot changes, and answers `ROS:PAD:?` the same
 way (the console asks on connecting, to know whether the firmware has the virtual Navs).
+When a virtual press (buttons held, not at rest) does not get through because the real Nav is in
+use, the Mega prints `PAD CUT F` or `PAD CUT D` once for that press: the Pi (Gestures) then knows
+the combo it pressed was cut and does not count it as done.
 Errors: `ERR PAD form`, `ERR PAD F|D`, `ERR PAD buttons`, `ERR PAD x,y`, `ERR PAD end` (short on
 purpose: every string costs Mega RAM); nothing changes on that Nav.
 

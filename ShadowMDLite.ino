@@ -1023,6 +1023,9 @@ void padStateCheck()
     lastDome = d;
     printPadState();
   }
+  // a virtual press (a Gestures combo) the real Nav cut: the Pi must not count it as done
+  if (footPrefer.takeCut()) Serial.println(F("PAD CUT F"));
+  if (domePrefer.takeCut()) Serial.println(F("PAD CUT D"));
 }
 #endif
 

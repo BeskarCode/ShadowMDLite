@@ -69,6 +69,9 @@ public:
 
   bool isVirtual() const override { return _virtualWins; }
 
+  // A virtual press the real Nav cut (PadArbiter::takeCut): true once
+  bool takeCut() { return _arb.takeCut(); }
+
   // For the "PAD F:... D:..." report: real | virtual | none
   const char* who() const
   {

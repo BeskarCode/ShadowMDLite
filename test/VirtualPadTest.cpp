@@ -92,6 +92,33 @@ static void test_arbiter_real_active_window()
     CHECK(a.virtualWins());
 }
 
+static void test_arbiter_reports_a_cut_press_once()
+{
+    PadArbiter a;
+    a.update(0, true, false, true, true);
+    CHECK(!a.takeCut());                          // at rest: nothing to lose
+    a.update(10, true, false, true, false);
+    CHECK(a.virtualWins() && !a.takeCut());       // pressing, it gets through
+    a.update(20, true, true, true, false);         // the real Nav is touched mid-press
+    CHECK(a.takeCut());
+    CHECK(!a.takeCut());                          // told once
+    a.update(30, true, false, true, false);
+    CHECK(!a.takeCut());                          // still the same lost press
+    a.update(40, true, false, true, true);
+    a.update(600, true, false, true, true);
+    a.update(610, true, false, true, false);
+    CHECK(a.virtualWins() && !a.takeCut());       // a new press after rest goes through
+}
+
+static void test_arbiter_cut_when_the_press_starts_blocked()
+{
+    PadArbiter a;
+    a.update(0, true, true, true, true);          // real moved while the virtual was at rest
+    CHECK(!a.takeCut());
+    a.update(100, true, false, true, false);      // the press comes, the real Nav is still in use
+    CHECK(!a.virtualWins() && a.takeCut());
+}
+
 static void test_report()
 {
     char buf[32];
@@ -106,6 +133,8 @@ int main()
     test_state_releases_and_disconnects_on_silence();
     test_arbiter_real_wins_and_virtual_waits_for_rest();
     test_arbiter_real_active_window();
+    test_arbiter_reports_a_cut_press_once();
+    test_arbiter_cut_when_the_press_starts_blocked();
     test_report();
     if (failures) { printf("VirtualPadTest: %d failure(s)\n", failures); return 1; }
     printf("VirtualPadTest: all passed\n");

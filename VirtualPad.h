@@ -134,10 +134,12 @@ private:
 // Who drives a Nav slot. The real Nav wins while it is in use (moved in the last
 // VPAD_REAL_ACTIVE_MS). After the real one has taken over, the virtual one only counts again
 // once the console sends a packet at rest, so a half-finished virtual press never comes back.
+// takeCut(): true once when a virtual press (not at rest) is not getting through because of the
+// real Nav, so the Pi learns that a combo it pressed (Gestures) was cut ("PAD CUT F|D").
 class PadArbiter
 {
 public:
-    PadArbiter() : _moved(false), _lastMove(0), _blocked(false), _wins(false) {}
+    PadArbiter() : _moved(false), _lastMove(0), _blocked(false), _wins(false), _lost(false), _cut(false) {}
 
     void update(uint32_t nowMs, bool realConnected, bool realMoving, bool virtualConnected, bool virtualAtRest)
     {
@@ -150,15 +152,28 @@ public:
         bool realActive = realConnected && _moved && nowMs - _lastMove < VPAD_REAL_ACTIVE_MS;
         if (_blocked && virtualAtRest && !realActive) _blocked = false;
         _wins = virtualConnected && !realActive && !_blocked;
+        const bool lost = virtualConnected && !virtualAtRest && !_wins;
+        if (lost && !_lost) _cut = true;
+        if (virtualAtRest || !virtualConnected) _lost = false;
+        else if (lost) _lost = true;
     }
 
     bool virtualWins() const { return _wins; }
+
+    bool takeCut()
+    {
+        const bool c = _cut;
+        _cut = false;
+        return c;
+    }
 
 private:
     bool     _moved;
     uint32_t _lastMove;
     bool     _blocked;
     bool     _wins;
+    bool     _lost;               // this press (since the last rest) was already reported cut
+    bool     _cut;                // not yet taken
 };
 
 // "PAD F:<foot> D:<dome>", each real | virtual | none. Returns its length.
